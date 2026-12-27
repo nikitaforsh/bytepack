@@ -1,28 +1,27 @@
 class BitPacking:
+    __slots__ = ["n_bit", "pack", "size"]
+
     def __init__(self):
         self.pack = 0
 
     @classmethod
-    def packed_array(cls, data: list, size: int, n_bit: int = 8, quantization: int = 0):
+    def packed_array(cls, data: list, n_bit: int = 8):
         realized_cls = cls()
+        realized_cls.n_bit = n_bit
+        realized_cls.size  = len(data)
         if data is not None:
             for i, e in enumerate(data):
-                realized_cls.set_item(e, i, size=size, n_bit=n_bit, quantization=quantization)
+                realized_cls.set_item(e, i)
         return realized_cls
 
     #TODO: Create unpacking
-    def unpack_asarray():
+    def to_list():
         pass
 
-    def get_item(self, index: int, size: int, n_bit: int = 8, quantization: int = 0):
-        return (self.pack >> (n_bit * (size - index - 1)) & (2 ** n_bit - 1)) / (10 ** quantization)
+    def get_item(self, index: int):
+        return (self.pack >> (self.n_bit * (self.size - index - 1)) & (2 ** self.n_bit - 1))
 
-    def set_item(self, value, index: int, size: int, n_bit: int = 8, quantization: int = 0):
-        if(quantization > 0):
-            value = int(value * (10 ** quantization))
-        mask = (2 ** (n_bit * index) - 1) << (n_bit * (size - index)) | 2 ** ((size - (index + 1)) * n_bit) - 1
-        self.pack = self.pack & mask | (value << (n_bit * (size - index - 1)))
-
-    # @staticmethod
-    # def append(value, pack: int, n_bit: int = 8, quantization: int = 0):
-    #     return BitPacking.set_item(value, pack, n_bit=n_bit, quantization=quantization)
+    def set_item(self, value, index: int):
+        mask = (2 ** (self.n_bit * index) - 1) << (self.n_bit * (self.size - index))\
+                                    | 2 ** ((self.size - (index + 1)) * self.n_bit) - 1
+        self.pack = self.pack & mask | (value << (self.n_bit * (self.size - index - 1)))
