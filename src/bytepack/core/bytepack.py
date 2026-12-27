@@ -4,11 +4,10 @@ from ..operations.bit_packing import BitPacking
 class BytePack:
     __slots__ = ["bitpacker", "n_bit", "quant", "size"]
     def __init__(self, data: list, n_bit: int = 8, quant: int = 0):
-        self.bitpacker = BitPacking()
         self.n_bit = n_bit
         self.quant = quant
         self.size  = len(data)
-        self.bitpacker.pack_array(data, size=self.size, n_bit=n_bit, quantization=quant)
+        self.bitpacker = BitPacking().packed_array(data, size=self.size, n_bit=n_bit, quantization=quant)
 
     def __getitem__(self, index):
         if index >= self.size:

@@ -2,10 +2,13 @@ class BitPacking:
     def __init__(self):
         self.pack = 0
 
-    def pack_array(self, data: list, size: int, n_bit: int = 8, quantization: int = 0):
+    @classmethod
+    def packed_array(cls, data: list, size: int, n_bit: int = 8, quantization: int = 0):
+        realized_cls = cls()
         if data is not None:
             for i, e in enumerate(data):
-                self.set_item(e, i, size=size, n_bit=n_bit, quantization=quantization)
+                realized_cls.set_item(e, i, size=size, n_bit=n_bit, quantization=quantization)
+        return realized_cls
 
     #TODO: Create unpacking
     def unpack_asarray():
