@@ -14,8 +14,8 @@ class BitPacking:
     def unpack_asarray():
         pass
 
-    def get_item(self, index: int, n_bit: int = 8, quantization: int = 0):
-        return (self.pack >> (n_bit * index) & (2 ** n_bit - 1)) / (10 ** quantization)
+    def get_item(self, index: int, size: int, n_bit: int = 8, quantization: int = 0):
+        return (self.pack >> (n_bit * (size - index - 1)) & (2 ** n_bit - 1)) / (10 ** quantization)
 
     def set_item(self, value, index: int, size: int, n_bit: int = 8, quantization: int = 0):
         if(quantization > 0):

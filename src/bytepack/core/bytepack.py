@@ -12,7 +12,7 @@ class BytePack:
     def __getitem__(self, index):
         if index >= self.size:
             raise IndexError("Pack index is out of range")
-        return self.bitpacker.get_item(index, self.n_bit, self.quant)
+        return self.bitpacker.get_item(index, self.size, self.n_bit, self.quant)
 
     def __setitem__(self, index, value):
         print(bin(self.bitpacker.pack))
