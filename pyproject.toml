@@ -1,13 +1,15 @@
 [project]
 name = "bytepack"
-version = "0.1.0"
+version = "1.0.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
     { name = "nikitaforsh", email = "forshnikita@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "pytest>=9.2.0",
+]
 
 [project.scripts]
 bytepack = "bytepack:main"
