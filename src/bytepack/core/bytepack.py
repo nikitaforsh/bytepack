@@ -1,6 +1,7 @@
 from ..operations.bit_packing import BitPacking
 
 
+#TODO: ADD QUANTIZATION
 class BytePack:
     __slots__ = ["bitpacker", "n_bit", "size"]
     def __init__(self, data: list, n_bit: int = 8):
@@ -32,4 +33,4 @@ class BytePack:
         return self.bitpacker.pack
 
     def __repr__(self):
-        return f"bytepack({self.bitpacker.pack}, {self.bitpacker.n_bit}b, {self.quant}q)"
+        return f"bytepack({self.bitpacker.pack}, {self.bitpacker.n_bit}b, {self.bitpacker.size}e)"
