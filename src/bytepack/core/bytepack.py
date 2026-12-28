@@ -5,7 +5,7 @@ from ..operations.bit_packing import BitPacking
 class BytePack:
     __slots__ = ["bitpacker"]
     def __init__(self, data: list, n_bit: int = 8):
-        self.bitpacker: BitPacking = BitPacking().packed_array(data, n_bit=n_bit)
+        self.bitpacker: BitPacking = BitPacking().from_array(data, n_bit=n_bit)
 
     def __getitem__(self, index):
         if index >= self.bitpacker.size:

@@ -5,7 +5,7 @@ class BitPacking:
         self.pack = 0
 
     @classmethod
-    def packed_array(cls, data: list, n_bit: int = 8):
+    def from_array(cls, data: list, n_bit: int = 8):
         realized_cls = cls()
         realized_cls.n_bit = n_bit
         realized_cls.size  = len(data)
