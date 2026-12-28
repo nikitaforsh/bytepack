@@ -21,4 +21,3 @@ class QuantedBP(BytePack):
 
     def __repr__(self):
         return f"bytepack({self.bitpacker.pack}, {self.bitpacker.n_bit}b, {self.bitpacker.size}e, {self.quant}q)" 
-
