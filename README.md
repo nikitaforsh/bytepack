@@ -1,23 +1,21 @@
 # BytePack
 
-BytePack is an experimental Python 3.14+ library that stores a sequence of unsigned integers inside one Python integer using fixed-width bit packing.
+BytePack is an experimental Python 3.14+ library for storing fixed-width integer values in a single packed integer. It provides indexed access and updates, append operations, and a quantized variant for working with decimal values.
 
-It is useful for compact, in-memory integer sequences and for experimenting with low-level data layouts. The first implementation is intentionally small, with a simple list-like API for reading, writing, and appending values.
-
-> **Experimental:** BytePack is under active development. APIs, validation, and behavior may change.
+> **Experimental:** The API and behavior may change as the project develops.
 
 ## Features
 
-- Configurable width for every packed value
-- Reading and updating values by integer index
-- Appending values without unpacking the whole sequence
-- `len()` support
-- Conversion of the packed backing integer through `int()` and `bin()`
-- A dependency-free implementation
+- Fixed-width bit packing with configurable `n_bit`
+- Integer-indexed reads and updates
+- Appending values
+- `len()`, `int()`, and `bin()` support
+- `QuantedBP` for decimal fixed-point values
+- No third-party runtime dependencies
 
 ## Installation
 
-Clone the repository and use [uv](https://docs.astral.sh/uv/) to create the environment:
+Clone the repository and install it with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 git clone https://github.com/nikitaforsh/bytepack.git
@@ -30,103 +28,93 @@ uv sync
 ```python
 from bytepack import BytePack
 
-# Reserve 8 bits for each integer.
 values = BytePack([1, 2, 3], n_bit=8)
 
 print(values[0])  # 1
-print(values[1])  # 2
-print(values[2])  # 3
-print(len(values))  # 3
-
-values.append(9)
 values[1] = 6
+values.append(9)
 
-print(values[3])  # 9
 print(values[1])  # 6
-print(bin(values))  # 0b1000001100000001100001001
+print(values[3])  # 9
+print(len(values))  # 4
+print(bin(values))  # Packed values represented as a binary integer
 ```
 
-## Bit Width
+`n_bit` determines the width of each value. For example, an 8-bit field can represent unsigned values from `0` to `255`.
 
-The `n_bit` argument defines how many bits are allocated to every item.
+## Decimal Values with `QuantedBP`
 
-| `n_bit` | Supported unsigned values |
-|---:|---|
-| `4` | `0–15` |
-| `8` | `0–255` |
-| `16` | `0–65,535` |
-| `n` | `0–2^n - 1` |
+`QuantedBP` extends `BytePack` with decimal scaling. Set `quantization` to the number of decimal places to preserve: the stored integer values are scaled by `10 ** quantization`, and reads scale them back.
 
 ```python
-values = BytePack([0, 7, 15], n_bit=4)
+from bytepack import QuantedBP
 
-print(values[2])  # 15
+# Preserve one decimal place: stored values are multiplied by 10.
+values = QuantedBP([1, 2, 3], n_bit=8, quantization=1)
+
+values[0] = 1.1
+values.append(9.2)
+
+print(values[0])  # 1.1
+print(values[3])  # 9.2
+print(len(values))  # 4
 ```
 
-BytePack does not currently validate `n_bit` or values supplied in the constructor. Assigning or appending a value outside the configured range raises `BytesWarning` for the public assignment and append operations.
-
-```python
-values = BytePack([1, 2, 3], n_bit=4)
-
-values.append(16)  # Raises BytesWarning
-```
+For example, `quantization=2` scales values by 100 and represents two decimal places. The scaled values must still fit within the selected `n_bit` width. When assigning or appending, values with more precision than configured are converted to an integer after scaling; use inputs at the intended precision.
 
 ## API
 
 ### `BytePack(data, n_bit=8)`
 
-Creates a packed sequence from a list of unsigned integers.
+Create a packed sequence from integer values.
 
-| Parameter | Type | Default | Description |
-|---|---|---:|---|
-| `data` | `list[int]` | Required | Initial values |
-| `n_bit` | `int` | `8` | Number of bits per value |
+### `QuantedBP(data, n_bit=8, quantization=0)`
 
-### Operations
+Create a packed sequence with decimal scaling. `quantization` sets the number of decimal places; the default `0` applies no decimal scaling.
 
-| Expression | Result |
+| Operation | Description |
 |---|---|
-| `values[index]` | Returns the value at `index` |
-| `values[index] = value` | Updates the value at `index` |
-| `values.append(value)` | Appends a value |
-| `len(values)` | Returns the number of packed values |
-| `int(values)` | Returns the backing integer |
-| `bin(values)` | Returns the backing integer in binary |
+| `values[index]` | Read a value |
+| `values[index] = value` | Update a value |
+| `values.append(value)` | Append a value |
+| `len(values)` | Get the number of values |
+| `int(values)` | Get the packed backing integer |
+| `bin(values)` | Get the packed backing integer in binary |
 
-Reading with a negative index or an index outside the sequence may not behave consistently yet. Use non-negative indices within `range(len(values))`.
+Use non-negative indices within `range(len(values))`. Negative values and invalid widths are not currently supported or validated consistently.
 
 ## Development
 
-Run the test module:
+Run the project tests with Python:
 
 ```bash
-uv run python src/bytepack/tests/test.py
+uv run python src/bytepack/tests/test_getset.py
+uv run python src/bytepack/tests/test_quantization.py
 ```
-
-No third-party runtime dependencies are required.
 
 ## Project Layout
 
 ```text
 src/bytepack/
 ├── core/
-│   └── bytepack.py       # Public BytePack container
+│   ├── bytepack.py          # BytePack
+│   └── quanted_bytepack.py  # QuantedBP
 ├── operations/
-│   └── bit_packing.py    # Fixed-width packing operations
+│   └── bit_packing.py       # Fixed-width packing operations
 └── tests/
-    └── test.py           # Basic behavior assertions
+    ├── test_getset.py
+    └── test_quantization.py
 ```
 
-## Known Limitations
+## Potential Growth
 
-- Negative values are not supported
-- Constructor values are not validated
-- `n_bit` is not validated
-- A negative or otherwise invalid index may not behave safely
-- Iteration and `to_list()` are not implemented
-- `BytePack.__repr__()` is incomplete
-- The public API is not stable
+Possible future directions for the project include:
+
+- **Explicit signed and unsigned variants:** make the integer range and negative-value behavior clear in the API.
+- **Integer-based transport conversion:** add helpers to serialize a packed sequence as one integer and reconstruct it at the receiving end, rather than transferring an array of values. A transport format would also need to preserve decoding metadata such as field width, sequence length, signedness, and quantization.
+
+These are potential extensions, not capabilities currently provided by the library.
 
 ## Contributing
 
-Contributions, bug reports, and feature requests are welcome through [GitHub Issues](https://github.com/nikitaforsh/bytepack/issues).
+Bug reports, ideas, and contributions are welcome through [GitHub Issues](https://github.com/nikitaforsh/bytepack/issues).
