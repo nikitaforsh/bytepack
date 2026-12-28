@@ -20,8 +20,7 @@ class BytePack:
     def append(self, value):
         if value > (2 ** self.bitpacker.n_bit - 1):
             raise BytesWarning("Cannot append value - cell overflowed")
-        self.bitpacker.size += 1
-        self.bitpacker.pack = self.bitpacker.pack << self.bitpacker.n_bit | value
+        self.bitpacker.append(value)
 
     def __len__(self):
         return self.bitpacker.size

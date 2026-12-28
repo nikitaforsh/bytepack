@@ -18,6 +18,10 @@ class BitPacking:
     def to_list():
         pass
 
+    def append(self, value):
+        self.size += 1
+        self.pack = self.pack << self.n_bit | value
+
     def get_item(self, index: int):
         return (self.pack >> (self.n_bit * (self.size - index - 1)) & (2 ** self.n_bit - 1))
 
