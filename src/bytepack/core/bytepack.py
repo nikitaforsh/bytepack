@@ -3,7 +3,7 @@ from ..operations.bit_packing import BitPacking
 
 #TODO: ADD QUANTIZATION
 class BytePack:
-    __slots__ = ["bitpacker", "n_bit", "size"]
+    __slots__ = ["bitpacker"]
     def __init__(self, data: list, n_bit: int = 8):
         self.bitpacker: BitPacking = BitPacking().packed_array(data, n_bit=n_bit)
 
