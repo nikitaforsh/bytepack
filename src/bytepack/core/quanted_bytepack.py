@@ -8,10 +8,10 @@ class QuantedBP(BytePack):
         data = [e * (10 ** quantization) for e in data]
         super().__init__(data, n_bit)
     
-    def __getitem__(self, index):
+    def __getitem__(self, index: int) -> float:
         return super().__getitem__(index) / (10 ** self.quant)
 
-    def __setitem__(self, index, value):
+    def __setitem__(self, index: int, value):
         value *= (10 ** self.quant)
         super().__setitem__(index, int(value))
     

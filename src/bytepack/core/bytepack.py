@@ -6,12 +6,12 @@ class BytePack:
     def __init__(self, data: list, n_bit: int = 8):
         self.bitpacker: BitPacking = BitPacking().from_array(data, n_bit=n_bit)
 
-    def __getitem__(self, index):
+    def __getitem__(self, index: int) -> int:
         if index >= self.bitpacker.size:
             raise IndexError("Pack index is out of range")
         return self.bitpacker.get_item(index)
 
-    def __setitem__(self, index, value):
+    def __setitem__(self, index: int, value):
         if value > (2 ** self.bitpacker.n_bit - 1):
             raise BytesWarning(f"Cell with index {index} overflowed")
         self.bitpacker.set_item(value, index)

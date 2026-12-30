@@ -22,7 +22,7 @@ class BitPacking:
         self.size += 1
         self.pack = self.pack << self.n_bit | value
 
-    def get_item(self, index: int):
+    def get_item(self, index: int) -> int:
         return (self.pack >> (self.n_bit * (self.size - index - 1)) & (2 ** self.n_bit - 1))
 
     def set_item(self, value, index: int):
